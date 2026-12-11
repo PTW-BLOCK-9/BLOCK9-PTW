@@ -4936,6 +4936,7 @@ async function openPAs(){
           <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
             <span style="font-family:'Cairo',sans-serif;font-size:9px;color:var(--green);border:1px solid rgba(0,153,68,.3);padding:2px 7px;background:var(--greendim)">ACTIVE</span>
             <div style="display:flex;gap:4px">
+              <button onclick="openPAMsg('${u._k}','${u.name.replace(/'/g,"\\'")}')" style="background:#fff8e1;border:1px solid #d4a017;color:#8a6500;padding:3px 8px;cursor:pointer;font-size:10px;font-family:'Cairo',sans-serif">✉ MSG</button>
               <button onclick="editPA('${u._k}')" style="background:var(--golddim);border:1px solid rgba(200,134,10,.3);color:var(--gold);padding:3px 8px;cursor:pointer;font-size:10px;font-family:'Cairo',sans-serif">✏️ Edit</button>
               <button onclick="deletePA('${u._k}','${u.name.replace(/'/g,"\\'")}','${u.badge}')" style="background:var(--reddim);border:1px solid rgba(204,17,34,.3);color:var(--red);padding:3px 8px;cursor:pointer;font-size:10px;font-family:'Cairo',sans-serif">🗑 Delete</button>
             </div>
@@ -5732,6 +5733,59 @@ for(var i=0;i<n;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*
   x.moveTo(p.x,p.y);x.arc(p.x,p.y,p.r,0,6.3)});
  x.fill();requestAnimationFrame(a)})();
 }catch(e){}
+})();
+</script><script id="paMsgJs">
+(function(){
+var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function box(id,inner){var o=document.getElementById(id);if(o)o.remove();o=document.createElement('div');o.id=id;
+ o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(5,15,30,.75);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Cairo,sans-serif;overflow:auto';
+ o.innerHTML=inner;document.body.appendChild(o);return o}
+// ---- Office: compose ----
+window.openPAMsg=function(k,name){
+ var d=new Date(),mon=MON[d.getMonth()];
+ var tpl=function(){return 'Congratulations, '+name+'!\nYou have been selected as Best PA for '+mon+'. Your commitment to safety, accuracy and discipline is truly appreciated.\nPlease keep up the great work!'};
+ var o=box('paMsgBox','<div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:16px;color:#0f2a4d">'+
+ '<div style="font-weight:800;font-size:15px;margin-bottom:8px">✉ Message to '+esc(name)+'</div>'+
+ '<select id="pmT" class="inp" style="margin-bottom:8px"><option value="PA of the Month">🏆 PA of the Month</option><option value="Message from PTW Office">📢 Message from PTW Office</option></select>'+
+ '<textarea id="pmX" class="inp" rows="6" style="width:100%;box-sizing:border-box;margin-bottom:8px"></textarea>'+
+ '<div style="display:flex;gap:8px"><button class="acbtn" style="flex:1" onclick="sendPAMsg(\''+k+'\')">SEND</button>'+
+ '<button class="acbtn" style="flex:1;background:#6b7785" onclick="document.getElementById(\'paMsgBox\').remove()">CANCEL</button></div>'+
+ '<div id="pmSt" style="font-size:11px;margin-top:8px;color:#555"></div></div>');
+ var ta=o.querySelector('#pmX');ta.value=tpl();
+ o.querySelector('#pmT').onchange=function(){ta.value=this.selectedIndex===0?tpl():''};
+};
+window.sendPAMsg=async function(k){
+ var t=document.getElementById('pmT').value,x=document.getElementById('pmX').value.trim();
+ if(!x){toast('❌ Write a message',true);return}
+ try{
+  await fbPatch('users/'+k,{msg:{id:Date.now(),title:t,text:x,at:Date.now(),from:'PTW Office, Block 9 CPF',read:false}});
+  document.getElementById('paMsgBox').remove();toast('✅ Message sent');
+ }catch(e){document.getElementById('pmSt').textContent='❌ Failed to send: '+e.message}
+};
+// ---- PA: receive ----
+var shown=0;
+async function chk(){
+ try{
+  if(!sess||sess.role!=='p')return;
+  var k=sess._k;
+  if(!k){var u=await fbGet('users');for(var kk in (u||{})){if(u[kk].badge===sess.badge){k=kk;sess._k=kk}}}
+  if(!k)return;
+  var m=await fbGet('users/'+k+'/msg');
+  if(!m||m.read||m.id===shown||document.getElementById('paMsgView'))return;
+  shown=m.id;
+  var trophy=/month/i.test(m.title);
+  var o=box('paMsgView','<div style="max-width:380px;width:100%;border-radius:18px;padding:18px;background:linear-gradient(135deg,#fff8e1,#ffe082);border:2px solid #d4a017;box-shadow:0 8px 28px rgba(0,0,0,.5);color:#3a2a00">'+
+  '<div style="font-size:11px;letter-spacing:2px;color:#8a6500;font-weight:700">MESSAGE FROM PTW OFFICE</div>'+
+  '<div style="font-size:46px;text-align:center;margin-top:4px">'+(trophy?'🏆':'📢')+'</div>'+
+  '<div style="text-align:center;font-size:21px;font-weight:800;color:#7a5200">'+esc(m.title)+'</div>'+
+  '<div style="font-size:14px;margin-top:10px;line-height:1.6;white-space:pre-line">'+esc(m.text)+'</div>'+
+  '<div style="font-size:12px;margin-top:10px;font-style:italic;color:#8a6500">— '+esc(m.from)+'</div>'+
+  '<div style="margin-top:14px;text-align:center"><button id="pmOk" style="background:#0f2a4d;color:#fff;border:0;padding:10px 44px;border-radius:22px;font-weight:700;font-family:Cairo,sans-serif;cursor:pointer">OK</button></div></div>');
+  o.querySelector('#pmOk').onclick=async function(){o.remove();try{await fbPatch('users/'+k+'/msg',{read:true,readAt:Date.now()})}catch(e){}};
+ }catch(e){}
+}
+setInterval(chk,15000);setTimeout(chk,3000);
 })();
 </script></body>
 </html>
