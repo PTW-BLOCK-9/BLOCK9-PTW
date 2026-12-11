@@ -5772,9 +5772,19 @@ async function chk(){
   if(!k){var u=await fbGet('users');for(var kk in (u||{})){if(u[kk].badge===sess.badge){k=kk;sess._k=kk}}}
   if(!k)return;
   var m=await fbGet('users/'+k+'/msg');
-  if(!m||m.read||m.id===shown||document.getElementById('paMsgView'))return;
-  shown=m.id;
+  var keep=document.getElementById('paMsgKeep');
+  if(!m||(Date.now()-m.at)>30*864e5){if(keep)keep.remove();return}
   var trophy=/month/i.test(m.title);
+  if(!keep){var pl=document.getElementById('pList');if(pl&&pl.parentNode){keep=document.createElement('div');keep.id='paMsgKeep';pl.parentNode.insertBefore(keep,pl.nextSibling)}}
+  if(keep&&keep.getAttribute('data-id')!=String(m.id)){keep.setAttribute('data-id',m.id);
+   keep.innerHTML='<div style="margin:12px 0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#fff8e1,#ffe082);border:2px solid #d4a017;color:#3a2a00;font-family:Cairo,sans-serif">'+
+   '<div style="font-size:11px;letter-spacing:2px;color:#8a6500;font-weight:700">MESSAGE FROM PTW OFFICE</div>'+
+   '<div style="font-size:34px;text-align:center">'+(trophy?'🏆':'📢')+'</div>'+
+   '<div style="text-align:center;font-size:18px;font-weight:800;color:#7a5200">'+esc(m.title)+'</div>'+
+   '<div style="font-size:13px;margin-top:8px;line-height:1.6;white-space:pre-line">'+esc(m.text)+'</div>'+
+   '<div style="font-size:11px;margin-top:8px;font-style:italic;color:#8a6500">— '+esc(m.from)+'</div></div>'}
+  if(m.read||m.id===shown||document.getElementById('paMsgView'))return;
+  shown=m.id;
   var o=box('paMsgView','<div style="max-width:380px;width:100%;border-radius:18px;padding:18px;background:linear-gradient(135deg,#fff8e1,#ffe082);border:2px solid #d4a017;box-shadow:0 8px 28px rgba(0,0,0,.5);color:#3a2a00">'+
   '<div style="font-size:11px;letter-spacing:2px;color:#8a6500;font-weight:700">MESSAGE FROM PTW OFFICE</div>'+
   '<div style="font-size:46px;text-align:center;margin-top:4px">'+(trophy?'🏆':'📢')+'</div>'+
