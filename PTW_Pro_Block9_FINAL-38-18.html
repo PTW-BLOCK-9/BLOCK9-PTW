@@ -720,7 +720,7 @@ button,input,select,textarea{font-family:'Cairo',sans-serif}
 </div>
 
 <!-- ══ LOGIN ══════════════════════════════════════════ -->
-<div class="screen active" id="loginScreen">
+<div class="screen active" id="loginScreen"><button onclick="shareApp()" title="Share" style="position:absolute;top:10px;right:10px;z-index:5;background:#fff;border:1px solid #c9d3df;color:#0f2a4d;border-radius:20px;padding:6px 12px;font-family:Cairo,sans-serif;font-weight:700;font-size:12px;cursor:pointer">🔗 SHARE</button>
   <div class="login-wrap">
     <div class="logo-box">
       <div style="display:flex;align-items:center;justify-content:center;gap:16px">
@@ -828,7 +828,7 @@ button,input,select,textarea{font-family:'Cairo',sans-serif}
       <button class="hbtn" style="background:rgba(204,17,34,.15);border:1px solid rgba(204,17,34,.4);color:#ff6677" onclick="closeAllPermits()">🔴 CLOSE ALL</button>
       <button class="xbtn" onclick="exportXLS('FLY')">📥 FLY</button>
       <span style="font-family:'Cairo',sans-serif;font-size:9px;color:rgba(255,255,255,.4)" id="lSync">—</span>
-      <button class="lbtn" onclick="logout()">LOGOUT</button>
+      <button class="lbtn" onclick="shareApp()" title="Share" style="margin-inline-end:6px">🔗 SHARE</button><button class="lbtn" onclick="logout()">LOGOUT</button>
     </div>
   </header>
   <input type="file" id="xlsCPF" accept=".xlsx,.xls" style="display:none" onchange="uploadExcel('CPF',this)">
@@ -884,7 +884,7 @@ button,input,select,textarea{font-family:'Cairo',sans-serif}
     </div>
     <div style="display:flex;align-items:center;gap:8px">
       <span style="font-family:'Cairo',sans-serif;font-size:10px;color:rgba(255,255,255,.7)" id="pCoS">—</span>
-      <button class="lbtn" onclick="logout()">Logout</button>
+      <button class="lbtn" onclick="shareApp()" title="Share" style="margin-inline-end:6px">🔗 SHARE</button><button class="lbtn" onclick="logout()">Logout</button>
     </div>
   </header>
   <div class="pstats">
@@ -960,7 +960,7 @@ button,input,select,textarea{font-family:'Cairo',sans-serif}
       <div class="lpill"><div class="ldot"></div>LIVE PTW</div>
       <button onclick="openMapK(kTab)" style="background:rgba(0,200,120,.15);border:1px solid rgba(0,200,120,.4);color:#00cc88;padding:5px 10px;font-family:'Cairo',sans-serif;font-size:10px;cursor:pointer;letter-spacing:1px;font-weight:700">🗺️ MAP</button>
       <button onclick="openIsoPick()" style="background:rgba(0,102,204,.15);border:1px solid rgba(0,102,204,.5);color:#4d9bff;padding:5px 10px;font-family:'Cairo',sans-serif;font-size:10px;cursor:pointer;letter-spacing:1px;font-weight:700">🔒 ISOLATION</button>
-      <button class="lbtn" onclick="logout()">Logout</button>
+      <button class="lbtn" onclick="shareApp()" title="Share" style="margin-inline-end:6px">🔗 SHARE</button><button class="lbtn" onclick="logout()">Logout</button>
     </div>
   </header>
   <div class="ktabs">
@@ -5807,5 +5807,28 @@ async function chk(){
 }
 setInterval(chk,15000);setTimeout(chk,3000);
 })();
+</script><script id="shareJs">
+window.shareApp=function(){
+ var url=location.href.split('#')[0].split('?')[0];
+ var o=document.getElementById('shBox');if(o)o.remove();
+ o=document.createElement('div');o.id='shBox';
+ o.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(5,15,30,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Cairo,sans-serif';
+ o.innerHTML='<div style="background:#fff;border-radius:16px;max-width:360px;width:100%;padding:18px;color:#0f2a4d;text-align:center">'+
+ '<div style="font-size:16px;font-weight:800;margin-bottom:4px">Share PTW Pro Block 9</div>'+
+ '<div style="font-size:11px;color:#667;word-break:break-all;margin-bottom:12px;direction:ltr">'+url+'</div>'+
+ '<button id="shWa" style="width:100%;background:#25d366;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;font-size:14px;cursor:pointer;font-family:Cairo,sans-serif;margin-bottom:8px">WhatsApp</button>'+
+ '<button id="shCp" style="width:100%;background:#0f2a4d;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;font-size:14px;cursor:pointer;font-family:Cairo,sans-serif;margin-bottom:8px">Copy Link</button>'+
+ '<button id="shCl" style="width:100%;background:#eef1f5;color:#0f2a4d;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;font-family:Cairo,sans-serif">Close</button></div>';
+ document.body.appendChild(o);
+ var msg='PTW Pro Block 9 - Permit to Work\n'+url;
+ o.querySelector('#shWa').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')};
+ o.querySelector('#shCp').onclick=function(){
+  var b=this,ok=function(){b.textContent='✓ Copied';b.style.background='#1e9e4a'};
+  if(navigator.clipboard)navigator.clipboard.writeText(url).then(ok).catch(fb);else fb();
+  function fb(){var i=document.createElement('input');i.value=url;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();ok()}
+ };
+ o.querySelector('#shCl').onclick=function(){o.remove()};
+ o.onclick=function(e){if(e.target===o)o.remove()};
+};
 </script></body>
 </html>
