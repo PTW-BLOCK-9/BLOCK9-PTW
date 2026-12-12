@@ -282,6 +282,7 @@ body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;min-h
 .pdel-btn:hover{background:var(--reddim);border-color:var(--red);color:var(--red)}
 /* ── COPY BUTTON ── */
 .pcopy-btn{background:transparent;border:1px solid rgba(0,119,187,.25);color:var(--cyan);padding:2px 6px;cursor:pointer;font-size:12px;border-radius:3px;transition:all .2s;flex-shrink:0}
+.pcopy-btn.pcopy-done{background:#1e9e4a;border-color:#1e9e4a;color:#fff;font-weight:900}
 .pcopy-btn:hover{background:var(--cyandim);border-color:var(--cyan)}
 /* ── EDIT BUTTON ── */
 .pedit-btn{background:transparent;border:1px solid rgba(200,134,10,.25);color:var(--gold);padding:2px 5px;cursor:pointer;font-size:11px;border-radius:3px;transition:all .2s;flex-shrink:0}
@@ -4628,16 +4629,18 @@ function setCF(type,val,el){
   }
   el.classList.add('on');lastHash='';renderC();
 }
-function copyNum(num){
-  navigator.clipboard.writeText(num).then(()=>{
+function copyNum(num,btn){
+  const done=()=>{
+    window._cpd=window._cpd||{};window._cpd[num]=1;
+    if(btn){btn.classList.add('pcopy-done');btn.textContent='✓';}
     toast('✅ Copied: '+num);
-  }).catch(()=>{
-    // Fallback for older browsers
+  };
+  navigator.clipboard.writeText(num).then(done).catch(()=>{
     const el=document.createElement('input');
     el.value=num;document.body.appendChild(el);
     el.select();document.execCommand('copy');
     document.body.removeChild(el);
-    toast('✅ Copied: '+num);
+    done();
   });
 }
 function setTypeFilter(t){
@@ -4836,7 +4839,7 @@ function renderC(){
             <div class="pr-right-info">
               <div style="display:flex;align-items:center;gap:4px;flex-wrap:nowrap">
                 <div class="pnum ${p.type}" style="white-space:nowrap">${p.num}</div>
-                <button class="pcopy-btn" onclick="copyNum('${p.num}')" title="Copy">⎘</button>
+                <button class="pcopy-btn${window._cpd&&window._cpd[p.num]?' pcopy-done':''}" onclick="copyNum('${p.num}',this)" title="Copy">${window._cpd&&window._cpd[p.num]?'✓':'⎘'}</button>
               </div>
               <div style="display:flex;align-items:center;gap:4px;margin-top:3px">
                 <div class="pbadge ${p.type}">${p.type}</div>
