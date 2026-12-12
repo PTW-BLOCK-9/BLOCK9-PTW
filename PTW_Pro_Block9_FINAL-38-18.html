@@ -450,7 +450,13 @@ body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;min-h
 #isoSeg,#isoSeg *,#mIsoPick,#mIsoPick *{font-family:'Cairo',sans-serif !important}
 button,input,select,textarea{font-family:'Cairo',sans-serif}
 </style>
-</head>
+<style id="santaCss">#xSanta{position:fixed;top:42%;left:-200px;z-index:99998;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.xlA{transform-box:fill-box;transform-origin:50% 0;animation:xg1 .5s ease-in-out infinite alternate}
+.xlB{transform-box:fill-box;transform-origin:50% 0;animation:xg2 .5s ease-in-out infinite alternate}
+@keyframes xg1{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes xg2{from{transform:rotate(14deg)}to{transform:rotate(-14deg)}}
+.xwv{transform-box:fill-box;transform-origin:20% 90%;animation:xw .6s ease-in-out infinite alternate}
+@keyframes xw{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}</style></head>
 <body>
 <div id="loadOverlay"><div class="spin"></div><div class="spin-lbl" id="loadLbl">LOADING...</div></div>
 
@@ -5712,21 +5718,22 @@ function confirmDeleteArea(areaKey){
 </script>
 <style id="xmasCss">
 #xmasSnow{position:fixed;inset:0;pointer-events:none;z-index:99999;width:100%;height:100%}
-#xmasTag{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;font-size:22px;letter-spacing:6px;text-shadow:0 1px 4px rgba(0,0,0,.5);white-space:nowrap}
+#xmasTag{position:fixed}
 </style><script id="xmasJs">
 (function(){
 try{
 var now=new Date();
 if(now>new Date(2027,0,5,23,59,59))return;
 var c=document.createElement('canvas');c.id='xmasSnow';document.body.appendChild(c);
-var t=document.createElement('div');t.id='xmasTag';t.textContent='🎄 ⛄ 🎅 ⛄ 🎄';document.body.appendChild(t);
+var t=document.createElement('div');t.id='xSanta';t.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 200" width="230" height="98"> <defs> <linearGradient id="xsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0243b"/><stop offset="1" stop-color="#9e0b22"/></linearGradient> <linearGradient id="xgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#c8921a"/></linearGradient> <linearGradient id="xdr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8683a"/><stop offset="1" stop-color="#6e4122"/></linearGradient> <g id="xlg"><path d="M0,0 L-3,22 L-1,38 L5,38 L4,22 L7,0Z" fill="#6e4122"/><rect x="-1" y="36" width="7" height="5" rx="2" fill="#2a1a10"/></g> <g id="xdeer"> <g class="xlB"><use href="#xlg" x="46" y="52"/><use href="#xlg" x="16" y="52"/></g> <ellipse cx="34" cy="48" rx="34" ry="17" fill="url(#xdr)"/> <ellipse cx="62" cy="40" rx="12" ry="15" fill="#f3e6d3" transform="rotate(-20 62 40)"/> <path d="M60,36 Q74,12 84,14 L96,22 Q98,34 88,38 L72,48Z" fill="url(#xdr)"/> <ellipse cx="93" cy="26" rx="5" ry="4" fill="#2a1a10"/> <circle cx="84" cy="21" r="2" fill="#111"/> <path d="M80,14 Q78,0 70,-4 M78,8 Q86,2 86,-6 M84,12 Q94,2 98,-2 M92,12 Q102,6 104,-4" stroke="#d9b98a" stroke-width="3" fill="none" stroke-linecap="round"/> <path d="M52,34 Q66,24 80,30" stroke="#c8102e" stroke-width="3.5" fill="none"/> <path d="M44,34 Q60,56 40,56" stroke="#c8102e" stroke-width="4" fill="none"/> <circle cx="50" cy="48" r="3" fill="#ffd34d"/><circle cx="58" cy="44" r="3" fill="#ffd34d"/><circle cx="44" cy="52" r="3" fill="#ffd34d"/> <g class="xlA"><use href="#xlg" x="52" y="54"/><use href="#xlg" x="8" y="54"/></g> </g> </defs> <!-- reins / traces --> <path d="M205,100 Q235,96 262,92" stroke="#7a0f1f" stroke-width="2" fill="none"/> <path d="M200,120 Q240,116 270,104" stroke="#d9a41a" stroke-width="2" fill="none"/> <!-- far deer + near deer --> <g transform="translate(345,30) scale(.95)"><use href="#xdeer"/></g> <g transform="translate(232,52) scale(1)"><use href="#xdeer"/></g> <!-- sack --> <ellipse cx="40" cy="92" rx="30" ry="32" fill="#a30f24"/> <rect x="22" y="52" width="26" height="22" fill="#1f8a4c" stroke="#ffd34d" stroke-width="2"/> <rect x="46" y="58" width="22" height="20" fill="#c8102e" stroke="#ffd34d" stroke-width="2"/> <rect x="30" y="66" width="22" height="20" fill="#ffd34d" stroke="#c8102e" stroke-width="2"/> <!-- sleigh --> <path d="M60,162 Q50,160 52,152 L195,152 Q226,152 232,120 Q238,112 232,108" stroke="url(#xgd)" stroke-width="6" fill="none" stroke-linecap="round"/> <path d="M70,148 L70,160 M120,148 L120,160 M170,148 L170,160" stroke="#c8921a" stroke-width="3"/> <path d="M56,96 Q56,138 96,148 L190,148 Q216,142 226,104 L206,100 Q130,122 56,96Z" fill="url(#xsg)" stroke="url(#xgd)" stroke-width="4" stroke-linejoin="round"/> <path d="M92,126 q10,-8 20,0 q10,8 20,0" stroke="#ffe27a" stroke-width="2.5" fill="none"/> <!-- santa --> <g class="xwv"><path d="M138,78 Q158,60 162,36" stroke="#d42a3c" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="162" cy="30" r="8" fill="#fff"/><rect x="152" y="46" width="14" height="6" rx="3" fill="#fff" transform="rotate(-25 160 49)"/></g> <path d="M100,112 Q92,78 118,66 Q150,62 160,98 L170,118 Q140,130 100,112Z" fill="url(#xsg)"/> <rect x="104" y="96" width="62" height="8" fill="#222"/><rect x="128" y="94" width="12" height="12" fill="none" stroke="#ffd34d" stroke-width="2.5"/> <path d="M150,96 Q190,88 204,98" stroke="#d42a3c" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="206" cy="98" r="7" fill="#fff"/> <path d="M104,118 Q130,128 168,118" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/> <circle cx="122" cy="52" r="15" fill="#f4c7a1"/> <path d="M107,56 Q106,82 122,86 Q138,82 137,56 Q122,70 107,56Z" fill="#fff"/> <ellipse cx="122" cy="52" rx="3.2" ry="2.4" fill="#e8a07a"/> <circle cx="116" cy="48" r="1.6" fill="#222"/><circle cx="128" cy="48" r="1.6" fill="#222"/> <path d="M114,59 Q122,64 130,59" stroke="#b5413a" stroke-width="2" fill="none"/> <path d="M106,44 Q108,22 128,20 Q142,24 138,44 Q122,38 106,44Z" fill="#d42a3c"/> <path d="M104,45 Q122,38 140,45" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/> <circle cx="140" cy="22" r="6" fill="#fff"/> <ellipse cx="114" cy="60" rx="9" ry="3" fill="#fff" opacity=".0"/> </svg> ';document.body.appendChild(t);
+(function fly(){var x=-200,w=innerWidth,y0=innerHeight*.42,ph=0;t.style.display='block';(function st(){if(new Date()>new Date(2027,0,5,23,59,59)){t.remove();return}x+=1.3;ph+=.03;t.style.left=x+'px';t.style.top=(y0+Math.sin(ph)*14-(x/w)*30)+'px';t.style.transform='rotate('+(Math.cos(ph)*2-3)+'deg)';if(x<w+40){requestAnimationFrame(st)}else{t.style.display='none';setTimeout(fly,15000)}})()})();
 var x=c.getContext('2d'),W,H,f=[];
 function rs(){W=c.width=innerWidth;H=c.height=innerHeight}
 rs();addEventListener('resize',rs);
 var n=innerWidth<600?45:90;
 for(var i=0;i<n;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.5+1,s:Math.random()*1+.5,d:Math.random()*Math.PI*2});
 (function a(){
- if(new Date()>new Date(2027,0,5,23,59,59)){c.remove();t.remove();return}
+ if(new Date()>new Date(2027,0,5,23,59,59)){c.remove();return}
  x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.9)';x.beginPath();
  f.forEach(function(p){p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.6;
   if(p.y>H){p.y=-5;p.x=Math.random()*W}
