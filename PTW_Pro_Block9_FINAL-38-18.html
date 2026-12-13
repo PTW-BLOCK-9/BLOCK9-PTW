@@ -673,7 +673,7 @@ button,input,select,textarea{font-family:'Cairo',sans-serif}
       <div class="fld"><div class="fl"><span class="fl-en">FULL NAME *</span></div><input class="inp" id="editPAName" placeholder="Full name"></div>
       <div class="fld"><div class="fl"><span class="fl-en">PHONE</span></div><input class="inp" id="editPAPhone" dir="ltr" placeholder="07xx xxx xxxx"></div>
       <div class="fld"><div class="fl"><span class="fl-en">BADGE NO. *</span></div><input class="inp" id="editPABadge" dir="ltr" placeholder="PA-XXXX"></div>
-      <div class="fld"><div class="fl"><span class="fl-en">COMPANY *</span></div><input class="inp" id="editPACompany" placeholder="Company name"></div>
+      <div class="fld"><div class="fl"><span class="fl-en">COMPANY *</span></div><select class="inp" id="editPACompany"><option value="">— Select company —</option></select></div>
       <div class="fld"><div class="fl"><span class="fl-en">PIN (6 digits) *</span></div><input class="inp" id="editPAPin" dir="ltr" maxlength="6" inputmode="numeric" placeholder="••••••" style="letter-spacing:6px;font-family:'Cairo',sans-serif"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
         <button onclick="saveEditPA()" style="background:linear-gradient(135deg,var(--cyan),#005588);color:#fff;border:none;padding:12px;font-family:'Cairo',sans-serif;font-weight:700;font-size:11px;cursor:pointer;letter-spacing:1px">✅ SAVE</button>
@@ -793,7 +793,7 @@ button,input,select,textarea{font-family:'Cairo',sans-serif}
           <div class="fld"><div class="fl"><span class="fl-en">FULL NAME</span></div><input class="inp" id="rN" placeholder="Your full name"></div>
           <div class="fld"><div class="fl"><span class="fl-en">PHONE</span></div><input class="inp" id="rPh" type="tel" dir="ltr" placeholder="07xx xxx xxxx"></div>
           <div class="fld"><div class="fl"><span class="fl-en">BADGE NO.</span></div><input class="inp" id="rB" dir="ltr" placeholder="PA-XXXX"></div>
-          <div class="fld"><div class="fl"><span class="fl-en">COMPANY</span></div><input class="inp" id="rC" placeholder="Company name"></div>
+          <div class="fld"><div class="fl"><span class="fl-en">COMPANY</span></div><select class="inp" id="rC"><option value="">— Select company —</option></select></div>
           <div class="fld"><div class="fl"><span class="fl-en">PIN</span></div><input class="pin" id="rPin" type="password" maxlength="6" inputmode="numeric" placeholder="••••••"></div>
           <div class="fld">
             <div class="fl"><span class="fl-en">BADGE PHOTO (OPTIONAL)</span></div>
@@ -4965,7 +4965,7 @@ async function openPAs(){
         ${companies.map(c=>`<button class="chip" onclick="filterPAList('${c.replace(/'/g,"\\'")}',this)">${c} (${list.filter(u=>u.company===c).length})</button>`).join('')}
       </div>
     </div>
-    <div id="paListBody">${renderPAList()}</div>
+    <div style="margin-bottom:8px"><button onclick="openCompanies()" style="background:#0f2a4d;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">🏢 COMPANIES</button></div><div id="paListBody">${renderPAList()}</div>
     <div style="text-align:center;padding:16px 0;border-top:1px solid var(--border);margin-top:8px">
       <button onclick="cm('mPAs')" style="background:linear-gradient(135deg,#1a2535,#2d3f5a);color:#fff;border:none;padding:10px 32px;font-family:'Cairo',sans-serif;font-weight:700;font-size:11px;cursor:pointer;letter-spacing:2px">✕ CLOSE</button>
     </div>
@@ -5016,7 +5016,7 @@ async function editPA(k){
   document.getElementById('editPAName').value=u.name||'';
   document.getElementById('editPAPhone').value=u.phone||'';
   document.getElementById('editPABadge').value=u.badge||'';
-  document.getElementById('editPACompany').value=u.company||'';
+  fillCoSel(document.getElementById('editPACompany'),u.company||'');
   document.getElementById('editPAPin').value=u.pin||'';
   document.getElementById('mEditPA').classList.add('open');
 }
@@ -5830,5 +5830,74 @@ window.shareApp=function(){
  o.querySelector('#shCl').onclick=function(){o.remove()};
  o.onclick=function(e){if(e.target===o)o.remove()};
 };
+</script><script id="coJs">
+var DEF_COS=['Aber Al-Sharq','Al-Anfal','AL-Eman','AL-ZAB','Anton-EMM','Anton-IOMS','Anton-MMS','Anton-ACE','ARC','Asiacell','CAMCE','CPP','DOCG','DPAB','ASL','T-All','TL','KEBL','Al-Faraj','CMEC','RAD','Anton-PFMS','MAJ'];
+var COS=(function(){try{var c=JSON.parse(localStorage.getItem('cos')||'null');if(Array.isArray(c)&&c.length)return c}catch(e){}return DEF_COS.slice()})();
+function esc2(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+window.fillCoSel=function(sel,cur){
+ if(!sel)return;var h='<option value="">— Select company —</option>',found=false;
+ COS.forEach(function(c){var m=cur&&c.toLowerCase()===String(cur).trim().toLowerCase();if(m)found=true;h+='<option value="'+esc2(c)+'"'+(m?' selected':'')+'>'+esc2(c)+'</option>'});
+ if(cur&&!found)h+='<option value="'+esc2(cur)+'" selected>'+esc2(cur)+' (current)</option>';
+ sel.innerHTML=h;
+};
+window.loadCompanies=async function(){
+ try{var d=await fbGet('excelData/COMPANIES');
+  if(d){var a=Array.isArray(d)?d.filter(Boolean):Object.values(d);if(a.length){COS=a;localStorage.setItem('cos',JSON.stringify(COS))}}
+ }catch(e){}
+ var r=document.getElementById('rC');if(r)fillCoSel(r,r.value);
+};
+async function saveCos(){
+ localStorage.setItem('cos',JSON.stringify(COS));
+ try{await fbSet('excelData/COMPANIES',COS)}catch(e){toast('⚠ Saved on this device only: '+e.message,true)}
+}
+function mbox(id,inner){var o=document.getElementById(id);if(o)o.remove();o=document.createElement('div');o.id=id;
+ o.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(5,15,30,.78);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Cairo,sans-serif;overflow:auto';
+ o.innerHTML=inner;document.body.appendChild(o);return o}
+// ---- Admin: manage companies ----
+window.openCompanies=async function(){
+ await loadCompanies();
+ var draw=function(){
+  var o=mbox('coBox','<div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:16px;color:#0f2a4d;max-height:90vh;overflow:auto">'+
+  '<div style="font-weight:800;font-size:15px;margin-bottom:8px">🏢 Companies ('+COS.length+')</div>'+
+  '<div style="display:flex;gap:6px;margin-bottom:10px"><input id="coNew" class="inp" placeholder="New company name" style="flex:1"><button id="coAdd" style="background:#1e9e4a;color:#fff;border:0;border-radius:8px;padding:0 14px;font-weight:700;cursor:pointer">ADD</button></div>'+
+  COS.map(function(c,i){return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1px solid #e3e8ef"><span>'+esc2(c)+'</span><button data-i="'+i+'" class="coDel" style="background:#fde8ea;color:#c0182c;border:0;border-radius:6px;padding:3px 9px;cursor:pointer">✕</button></div>'}).join('')+
+  '<button id="coCl" style="margin-top:10px;width:100%;background:#0f2a4d;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer">CLOSE</button></div>');
+  o.querySelector('#coAdd').onclick=async function(){var v=o.querySelector('#coNew').value.trim();if(!v)return;
+   if(COS.some(function(c){return c.toLowerCase()===v.toLowerCase()})){toast('⚠ Already exists',true);return}
+   COS.push(v);await saveCos();draw();toast('✅ Added: '+v)};
+  o.querySelectorAll('.coDel').forEach(function(b){b.onclick=async function(){var i=+b.getAttribute('data-i');if(!confirm('Remove '+COS[i]+' from the list?'))return;COS.splice(i,1);await saveCos();draw()}});
+  o.querySelector('#coCl').onclick=function(){o.remove()};
+ };draw();
+};
+// ---- PA: must pick company once ----
+window.checkCompany=async function(){
+ try{
+  if(!sess||sess.role!=='p')return;
+  var k=sess._k;
+  if(!k){var u=await fbGet('users');for(var kk in (u||{})){if(u[kk].badge===sess.badge){k=kk;sess._k=kk}}}
+  if(!k)return;
+  var ok=await fbGet('users/'+k+'/coOk');
+  if(ok)return;
+  await loadCompanies();
+  var o=mbox('coPick','<div style="background:#fff;border-radius:16px;max-width:380px;width:100%;padding:20px;color:#0f2a4d;text-align:center">'+
+  '<div style="font-size:38px">🏢</div><div style="font-weight:800;font-size:17px;margin:4px 0 6px">Select your company</div>'+
+  '<div style="font-size:12px;color:#667;margin-bottom:12px">Please choose your company from the list to continue.</div>'+
+  '<select id="coSel" class="inp" style="margin-bottom:12px"></select>'+
+  '<button id="coOk" style="width:100%;background:#1e9e4a;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;font-size:15px;cursor:pointer">OK</button></div>');
+  var sel=o.querySelector('#coSel');fillCoSel(sel,sess.company);
+  o.querySelector('#coOk').onclick=async function(){
+   if(!sel.value){toast('❌ Select a company',true);return}
+   try{
+    await fbPatch('users/'+k,{company:sel.value,coOk:true});
+    sess.company=sel.value;
+    var cu=JSON.parse(localStorage.getItem('c_u')||'{}');for(var x in cu){if(cu[x].badge===sess.badge){cu[x].company=sel.value;cu[x].coOk=true}}localStorage.setItem('c_u',JSON.stringify(cu));
+    ['pCoS','pCoName'].forEach(function(i){var e=document.getElementById(i);if(e)e.textContent=sel.value});
+    o.remove();toast('✅ Company saved');
+   }catch(e){toast('❌ Failed: '+e.message,true)}
+  };
+ }catch(e){}
+};
+var _ep0=enterP;enterP=async function(){var r=_ep0.apply(this,arguments);checkCompany();return r};
+setTimeout(loadCompanies,800);
 </script></body>
 </html>
