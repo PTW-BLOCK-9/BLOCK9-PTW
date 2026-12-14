@@ -4965,7 +4965,7 @@ async function openPAs(){
         ${companies.map(c=>`<button class="chip" onclick="filterPAList('${c.replace(/'/g,"\\'")}',this)">${c} (${list.filter(u=>u.company===c).length})</button>`).join('')}
       </div>
     </div>
-    <div style="margin-bottom:8px"><button onclick="openCompanies()" style="background:#0f2a4d;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">🏢 COMPANIES</button> <button onclick="openSafety()" style="background:#e8590c;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">⚠ SAFETY</button></div><div id="paListBody">${renderPAList()}</div>
+    <div style="margin-bottom:8px"><button onclick="openCompanies()" style="background:#0f2a4d;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">🏢 COMPANIES</button> <button onclick="openSafety()" style="background:#e8590c;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">⚠ SAFETY</button> <button onclick="openMonthList()" style="background:#d4a017;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">🏆 PA OF THE MONTH</button></div><div id="paListBody">${renderPAList()}</div>
     <div style="text-align:center;padding:16px 0;border-top:1px solid var(--border);margin-top:8px">
       <button onclick="cm('mPAs')" style="background:linear-gradient(135deg,#1a2535,#2d3f5a);color:#fff;border:none;padding:10px 32px;font-family:'Cairo',sans-serif;font-weight:700;font-size:11px;cursor:pointer;letter-spacing:2px">✕ CLOSE</button>
     </div>
@@ -5945,5 +5945,24 @@ function card(i,pop){
 }
 setInterval(chk,15000);setTimeout(chk,3000);
 })();
+</script><script id="monthJs">
+window.openMonthList=async function(){
+ try{await loadUsers()}catch(e){}
+ var esc=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var draw=function(){
+  var rows=Object.keys(users||{}).map(function(k){return {k:k,u:users[k]}}).filter(function(x){return x.u&&x.u.msg&&x.u.msg.title==='PA of the Month'}).sort(function(a,b){return b.u.msg.at-a.u.msg.at});
+  var o=document.getElementById('moBox');if(o)o.remove();
+  o=document.createElement('div');o.id='moBox';
+  o.style.cssText='position:fixed;inset:0;z-index:100003;background:rgba(5,15,30,.78);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Cairo,sans-serif;overflow:auto';
+  o.innerHTML='<div style="background:#fff;border-radius:14px;max-width:440px;width:100%;padding:16px;color:#0f2a4d;max-height:90vh;overflow:auto"><div style="font-weight:800;font-size:16px;margin-bottom:10px">🏆 PA of the Month ('+rows.length+')</div>'+
+  (rows.length?rows.map(function(r){var d=new Date(r.u.msg.at);return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #e3e8ef"><div><div style="font-weight:700">'+esc(r.u.name)+'</div><div style="font-size:11px;color:#667">'+esc(r.u.company||'—')+' · '+esc(r.u.badge)+' · '+d.toLocaleDateString('en-GB')+(r.u.msg.read?' · ✓ read':' · not read')+'</div></div><button data-k="'+r.k+'" class="moW" style="background:#fde8ea;color:#c0182c;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;font-size:11px">WITHDRAW</button></div>'}).join(''):'<div style="text-align:center;padding:18px;color:#889">No PA of the Month yet</div>')+
+  '<button id="moCl" style="margin-top:12px;width:100%;background:#0f2a4d;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer">CLOSE</button></div>';
+  document.body.appendChild(o);
+  o.querySelector('#moCl').onclick=function(){o.remove()};
+  o.querySelectorAll('.moW').forEach(function(b){b.onclick=async function(){
+   var k=b.getAttribute('data-k');if(!confirm('Withdraw the PA of the Month message from '+(users[k]&&users[k].name)+'?'))return;
+   try{await fbDel('users/'+k+'/msg');await loadUsers();toast('✅ Message withdrawn');draw()}catch(e){toast('❌ '+e.message,true)}}});
+ };draw();
+};
 </script></body>
 </html>
