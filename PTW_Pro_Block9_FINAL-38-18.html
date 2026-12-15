@@ -4965,7 +4965,7 @@ async function openPAs(){
         ${companies.map(c=>`<button class="chip" onclick="filterPAList('${c.replace(/'/g,"\\'")}',this)">${c} (${list.filter(u=>u.company===c).length})</button>`).join('')}
       </div>
     </div>
-    <div style="margin-bottom:8px"><button onclick="openCompanies()" style="background:#0f2a4d;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">🏢 COMPANIES</button> <button onclick="openSafety()" style="background:#e8590c;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">⚠ SAFETY</button> <button onclick="openMonthList()" style="background:#d4a017;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">🏆 PA OF THE MONTH</button></div><div id="paListBody">${renderPAList()}</div>
+    <div style="margin-bottom:8px"><button onclick="openCompanies()" style="background:#0f2a4d;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">🏢 COMPANIES</button> <button onclick="openSafety()" style="background:#e8590c;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">⚠ SAFETY</button> <button onclick="openMonthList()" style="background:#d4a017;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">🏆 PA OF THE MONTH</button> <button onclick="uploadExpired()" style="background:#c0182c;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">⏰ UPLOAD EXPIRED</button> <button onclick="openUnify()" style="background:#5b6470;color:#fff;border:0;padding:8px 14px;font-family:Cairo,sans-serif;font-weight:700;font-size:11px;cursor:pointer;border-radius:6px">🧹 UNIFY COMPANIES</button></div><div id="paListBody">${renderPAList()}</div>
     <div style="text-align:center;padding:16px 0;border-top:1px solid var(--border);margin-top:8px">
       <button onclick="cm('mPAs')" style="background:linear-gradient(135deg,#1a2535,#2d3f5a);color:#fff;border:none;padding:10px 32px;font-family:'Cairo',sans-serif;font-weight:700;font-size:11px;cursor:pointer;letter-spacing:2px">✕ CLOSE</button>
     </div>
@@ -5771,10 +5771,13 @@ window.shareApp=function(){
 var DEF_COS=['Aber Al-Sharq','Al-Anfal','AL-Eman','AL-ZAB','Anton-EMM','Anton-IOMS','Anton-MMS','Anton-ACE','ARC','Asiacell','CAMCE','CPP','DOCG','DPAB','ASL','T-All','TL','KEBL','Al-Faraj','CMEC','RAD','Anton-PFMS','MAJ'];
 var COS=(function(){try{var c=JSON.parse(localStorage.getItem('cos')||'null');if(Array.isArray(c)&&c.length)return c}catch(e){}return DEF_COS.slice()})();
 function esc2(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-window.fillCoSel=function(sel,cur){
+window.coOfficial=function(n){var k=String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!k)return null;
+ var f=COS.filter(function(c){return c.toLowerCase().replace(/[^a-z0-9]/g,'')===k})[0];if(f)return f;
+ var AL={'tloil':'TL','tloiltic':'TL'};var a=AL[k];return a&&COS.indexOf(a)>=0?a:null};
+window.fillCoSel=function(sel,cur,noCur){
  if(!sel)return;var h='<option value="">— Select company —</option>',found=false;
  COS.forEach(function(c){var m=cur&&c.toLowerCase()===String(cur).trim().toLowerCase();if(m)found=true;h+='<option value="'+esc2(c)+'"'+(m?' selected':'')+'>'+esc2(c)+'</option>'});
- if(cur&&!found)h+='<option value="'+esc2(cur)+'" selected>'+esc2(cur)+' (current)</option>';
+ if(cur&&!found&&!noCur)h+='<option value="'+esc2(cur)+'" selected>'+esc2(cur)+' (current)</option>';
  sel.innerHTML=h;
 };
 window.loadCompanies=async function(){
@@ -5814,14 +5817,16 @@ window.checkCompany=async function(){
   if(!k){var u=await fbGet('users');for(var kk in (u||{})){if(u[kk].badge===sess.badge){k=kk;sess._k=kk}}}
   if(!k)return;
   var ok=await fbGet('users/'+k+'/coOk');
-  if(ok)return;
+  var cur=await fbGet('users/'+k+'/company');
   await loadCompanies();
+  var off=coOfficial(cur);
+  if(ok&&off){if(off!==cur){try{await fbPatch('users/'+k,{company:off});sess.company=off}catch(e){}}return}
   var o=mbox('coPick','<div style="background:#fff;border-radius:16px;max-width:380px;width:100%;padding:20px;color:#0f2a4d;text-align:center">'+
   '<div style="font-size:38px">🏢</div><div style="font-weight:800;font-size:17px;margin:4px 0 6px">Select your company</div>'+
   '<div style="font-size:12px;color:#667;margin-bottom:12px">Please choose your company from the list to continue.</div>'+
   '<select id="coSel" class="inp" style="margin-bottom:12px"></select>'+
   '<button id="coOk" style="width:100%;background:#1e9e4a;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;font-size:15px;cursor:pointer">OK</button></div>');
-  var sel=o.querySelector('#coSel');fillCoSel(sel,sess.company);
+  var sel=o.querySelector('#coSel');fillCoSel(sel,off||'',true);
   o.querySelector('#coOk').onclick=async function(){
    if(!sel.value){toast('❌ Select a company',true);return}
    try{
@@ -5916,7 +5921,7 @@ async function chk(){
   var m=await fbGet('users/'+k+'/msg');
   if(m&&Date.now()-m.at<30*DAY)items.push({id:'m'+m.id,kind:'m',title:m.title,text:m.text,from:m.from,unread:!m.read,done:function(){return fbPatch('users/'+k+'/msg',{read:true,readAt:Date.now()})}});
   var e=await fbGet('users/'+k+'/exp');
-  if(e&&Date.now()-e.at<H24)items.push({id:'e'+e.id,kind:'e',title:'Expired Permits',text:'The following permits have expired and must be closed as soon as possible:\n\n'+(e.nums||[]).join('\n'),from:e.from,unread:!rd('e'+e.id),done:function(){setrd('e'+e.id)}});
+  if(e&&(function(){var st=e.show||e.at;return Date.now()>=st&&Date.now()-st<H24})())items.push({id:'e'+e.id,kind:'e',title:'Expired Permits',text:'The following permits have expired and must be closed as soon as possible:\n\n'+(e.nums||[]).join('\n'),from:e.from,unread:!rd('e'+e.id),done:function(){setrd('e'+e.id)}});
   var sf=await fbGet('excelData/SAFETY');sf=sf?(Array.isArray(sf)?sf:Object.values(sf)):[];
   sf.forEach(function(x){if(x&&Date.now()-x.at<H24)items.push({id:'s'+x.id,kind:'s',title:'Safety Warning',text:x.text,from:x.from,unread:!rd('s'+x.id),done:function(){setrd('s'+x.id)}})});
   // persistent cards
@@ -5963,6 +5968,131 @@ window.openMonthList=async function(){
    var k=b.getAttribute('data-k');if(!confirm('Withdraw the PA of the Month message from '+(users[k]&&users[k].name)+'?'))return;
    try{await fbDel('users/'+k+'/msg');await loadUsers();toast('✅ Message withdrawn');draw()}catch(e){toast('❌ '+e.message,true)}}});
  };draw();
+};
+</script><script id="expJs">
+(function(){
+function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nco(c){return String(c||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function nnm(n){return String(n||'').toLowerCase().replace(/[^a-z\s]/g,' ').replace(/\b(mohammad|mohammed|muhammed|mohamed|muhammad|mohd|md)\b/g,'muhammad').replace(/\s+/g,' ').trim()}
+function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=1;j<=n;j++)d[0][j]=j;
+ for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function sim(a,b){a=nnm(a);b=nnm(b);if(!a||!b)return 0;if(a===b)return 1;
+ var A=a.replace(/ /g,''),B=b.replace(/ /g,'');
+ if(Math.min(A.length,B.length)>=6&&(A.indexOf(B)===0||B.indexOf(A)===0))return .92;
+ var r=1-lev(A,B)/Math.max(A.length,B.length);
+ if(Math.min(A.length,B.length)>=6){var sh=A.length<=B.length?A:B,lo=A.length<=B.length?B:A;var r2=1-lev(sh,lo.slice(0,sh.length))/sh.length;if(r2>=.85&&sh.length<lo.length)return Math.max(.9,0)}
+ var ta=a.split(' '),tb=b.split(' ');
+ if(ta.length>1&&tb.length>1){var f=1-lev(ta[0],tb[0])/Math.max(ta[0].length,tb[0].length),l=1-lev(ta[ta.length-1],tb[tb.length-1])/Math.max(ta[ta.length-1].length,tb[tb.length-1].length);r=Math.max(r,(f+l)/2*.97)}
+ return r}
+// ---- parse rows (2D array) ----
+window.parseExpRows=function(rows){
+ var out=[],co=null,map=null;
+ for(var i=0;i<rows.length;i++){
+  var r=rows[i].map(function(x){return x==null?'':String(x).trim()});
+  var m=null;for(var c=0;c<r.length;c++){var mm=r[c].match(/^(.+?)\s*\(\s*\d+\s*permits?\s*\)/i);if(mm){m=mm;break}}
+  if(m){co=m[1].trim();map=null;continue}
+  var hi=r.findIndex(function(x){return /^permit\s*no/i.test(x)});
+  if(hi>=0){map={};r.forEach(function(x,ix){var t=x.toLowerCase();
+    if(/^permit\s*no/.test(t))map.num=ix;else if(t==='type')map.type=ix;else if(/location/.test(t))map.loc=ix;else if(/^pa\s*name/.test(t))map.pa=ix;else if(/end\s*date/.test(t))map.end=ix;else if(/days/.test(t))map.days=ix;else if(/work\s*desc/.test(t))map.desc=ix});continue}
+  if(co&&map&&map.num!=null){var n=r[map.num];if(!n||!/[A-Za-z]*-?\d/.test(n)){continue}
+   var dm=String(r[map.days]||'').match(/\d+/);
+   out.push({company:co,num:n.toUpperCase(),type:r[map.type]||'',loc:r[map.loc]||'',pa:r[map.pa]||'',days:dm?+dm[0]:null})}
+ }
+ return out};
+// ---- match ----
+window.matchExp=function(items,users,links){
+ var res={byUser:{},unmatched:[]};
+ items.forEach(function(it){
+  var key=nco(it.company)+'|'+nnm(it.pa);
+  var uk=links&&links[key];
+  if(!uk){
+   var cands=Object.keys(users).filter(function(k){var u=users[k];return u&&u.badge&&nco(u.company)===nco(it.company)});
+   var best=null,bs=0,tie=false;
+   cands.forEach(function(k){var sc=sim(users[k].name,it.pa);if(sc>bs){bs=sc;best=k;tie=false}else if(sc===bs&&sc>0)tie=true});
+   if(best&&bs>=.8&&!tie)uk=best;
+  }
+  if(uk&&users[uk])(res.byUser[uk]=res.byUser[uk]||[]).push(it);else res.unmatched.push({it:it,key:key});
+ });
+ return res};
+function mbox(inner){var o=document.getElementById('exuBox');if(o)o.remove();o=document.createElement('div');o.id='exuBox';
+ o.style.cssText='position:fixed;inset:0;z-index:100004;background:rgba(5,15,30,.8);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Cairo,sans-serif;overflow:auto';
+ o.innerHTML='<div style="background:#fff;border-radius:14px;max-width:460px;width:100%;padding:16px;color:#0f2a4d;max-height:92vh;overflow:auto">'+inner+'</div>';document.body.appendChild(o);return o}
+async function getLinks(){try{var d=await fbGet('excelData/EXPLINKS');if(d)return d}catch(e){}try{return JSON.parse(localStorage.getItem('explinks')||'{}')}catch(e){return {}}}
+async function saveLinks(l){try{localStorage.setItem('explinks',JSON.stringify(l))}catch(e){}try{await fbSet('excelData/EXPLINKS',l)}catch(e){}}
+function startTs(){var d=new Date();var s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),6,0,0).getTime();return Date.now()<s?s:Date.now()}
+function lines(arr){return arr.sort(function(a,b){return (b.days||0)-(a.days||0)}).map(function(x){return x.num+(x.loc?'  —  '+x.loc:'')+(x.days!=null?'  —  '+x.days+' days':'')})}
+async function send(items){
+ try{await loadUsers()}catch(e){}
+ var links=await getLinks();
+ var res=matchExp(items,users,links);
+ var o=mbox('');
+ var st=startTs(),id=Date.now(),sent=0;
+ var okKeys={};
+ for(var k in res.byUser){
+  try{await fbPatch('users/'+k,{exp:{id:id,at:Date.now(),show:st,auto:true,nums:lines(res.byUser[k]),from:'PTW Office, Block 9 CPF'}});okKeys[k]=1;sent++}catch(e){toast('❌ '+e.message,true);break}
+ }
+ // clear old auto messages for others
+ for(var u in users){if(!okKeys[u]&&users[u]&&users[u].exp&&users[u].exp.auto){try{await fbDel('users/'+u+'/exp')}catch(e){}}}
+ var un=res.unmatched;
+ var h='<div style="font-weight:800;font-size:16px;margin-bottom:8px">⏰ Expired permits sent</div>'+
+  '<div style="font-size:13px;margin-bottom:8px">Total permits: <b>'+items.length+'</b><br>Sent to <b>'+sent+'</b> PA'+(sent===1?'':'s')+'<br>Visible to PAs from <b>'+new Date(st).toLocaleString('en-GB')+'</b> for 24 hours</div>';
+ if(un.length){h+='<div style="font-weight:700;color:#c0182c;margin:8px 0 4px">Not matched ('+un.length+'):</div>'+
+  un.map(function(x,i){var cands=Object.keys(users).filter(function(k){return users[k]&&users[k].badge&&nco(users[k].company)===nco(x.it.company)});
+   return '<div style="border:1px solid #e3e8ef;border-radius:8px;padding:6px;margin-bottom:6px;font-size:12px"><b>'+esc(x.it.num)+'</b> · '+esc(x.it.company)+' · PA: '+esc(x.it.pa||'—')+
+   '<select class="inp exSel" data-i="'+i+'" style="margin-top:4px"><option value="">— Link to a PA —</option>'+cands.map(function(k){return '<option value="'+k+'">'+esc(users[k].name)+'</option>'}).join('')+'</select></div>'}).join('')+
+  '<button id="exLk" style="width:100%;background:#1e9e4a;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;margin-top:4px">SAVE LINKS & RESEND</button>'}
+ h+='<button id="exCl" style="width:100%;background:#0f2a4d;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;margin-top:8px">CLOSE</button>';
+ o=mbox(h);
+ o.querySelector('#exCl').onclick=function(){o.remove()};
+ var lk=o.querySelector('#exLk');
+ if(lk)lk.onclick=async function(){var l=await getLinks(),ch=0;
+  o.querySelectorAll('.exSel').forEach(function(sel){if(sel.value){l[un[+sel.getAttribute('data-i')].key]=sel.value;ch++}});
+  if(!ch){toast('Choose at least one PA',true);return}
+  await saveLinks(l);o.remove();send(items)};
+}
+window.uploadExpired=function(){
+ var inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,.xls,.csv';
+ inp.onchange=function(){var f=inp.files[0];if(!f)return;
+  if(typeof XLSX==='undefined'){toast('❌ Excel reader not loaded (check internet)',true);return}
+  var fr=new FileReader();fr.onload=function(){
+   try{
+    var wb=XLSX.read(new Uint8Array(fr.result),{type:'array'}),items=[];
+    for(var i=0;i<wb.SheetNames.length&&!items.length;i++)items=parseExpRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[i]],{header:1,defval:''}));
+    if(!items.length){toast('❌ No expired permits found in this file',true);return}
+    send(items);
+   }catch(e){toast('❌ '+e.message,true)}};
+  fr.readAsArrayBuffer(f)};
+ inp.click();
+};
+})();
+</script><script id="unifyJs">
+window.openUnify=async function(){
+ try{await loadCompanies();await loadUsers()}catch(e){}
+ var esc=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var ren={},ask={};
+ Object.keys(users||{}).forEach(function(k){var u=users[k];if(!u||!u.badge)return;
+  var off=coOfficial(u.company);
+  if(off){if(off!==u.company){var g=ren[u.company||'']=ren[u.company||'']||{to:off,keys:[]};g.keys.push(k)}}
+  else{var g2=ask[u.company||'(empty)']=ask[u.company||'(empty)']||{keys:[]};g2.keys.push(k)}});
+ var nR=0,nA=0;Object.keys(ren).forEach(function(c){nR+=ren[c].keys.length});Object.keys(ask).forEach(function(c){nA+=ask[c].keys.length});
+ var o=document.getElementById('unBox');if(o)o.remove();
+ o=document.createElement('div');o.id='unBox';
+ o.style.cssText='position:fixed;inset:0;z-index:100005;background:rgba(5,15,30,.8);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Cairo,sans-serif;overflow:auto';
+ o.innerHTML='<div style="background:#fff;border-radius:14px;max-width:460px;width:100%;padding:16px;color:#0f2a4d;max-height:92vh;overflow:auto"><div style="font-weight:800;font-size:16px;margin-bottom:8px">🧹 Unify companies — Preview</div>'+
+ '<div style="font-weight:700;color:#1e7a3c;margin:6px 0 4px">Will be renamed ('+nR+' PAs):</div>'+
+ (nR?Object.keys(ren).map(function(c){return '<div style="font-size:12px;padding:3px 0">'+esc(c)+' → <b>'+esc(ren[c].to)+'</b> ('+ren[c].keys.length+')</div>'}).join(''):'<div style="font-size:12px;color:#889">Nothing to rename</div>')+
+ '<div style="font-weight:700;color:#c0182c;margin:10px 0 4px">Will be asked to choose a company at next login ('+nA+' PAs):</div>'+
+ (nA?Object.keys(ask).map(function(c){return '<div style="font-size:12px;padding:3px 0">'+esc(c)+' ('+ask[c].keys.length+')</div>'}).join(''):'<div style="font-size:12px;color:#889">None</div>')+
+ '<div style="display:flex;gap:8px;margin-top:12px"><button id="unOk" style="flex:1;background:#1e9e4a;color:#fff;border:0;border-radius:10px;padding:11px;font-weight:700;cursor:pointer"'+((nR+nA)?'':' disabled')+'>APPLY</button><button id="unCl" style="flex:1;background:#0f2a4d;color:#fff;border:0;border-radius:10px;padding:11px;font-weight:700;cursor:pointer">CANCEL</button></div></div>';
+ document.body.appendChild(o);
+ o.querySelector('#unCl').onclick=function(){o.remove()};
+ o.querySelector('#unOk').onclick=async function(){this.disabled=true;this.textContent='Working…';var n=0;
+  try{
+   for(var c in ren){for(var i=0;i<ren[c].keys.length;i++){var k=ren[c].keys[i];await fbPatch('users/'+k,{company:ren[c].to,companyOld:users[k].company||''});n++}}
+   for(var c2 in ask){for(var j=0;j<ask[c2].keys.length;j++){var k2=ask[c2].keys[j];await fbPatch('users/'+k2,{coOk:false,companyOld:users[k2].company||''});n++}}
+   await loadUsers();o.remove();toast('✅ Updated '+n+' PAs');if(typeof openPAs==='function')openPAs();
+  }catch(e){toast('❌ '+e.message+' (updated '+n+')',true);this.disabled=false;this.textContent='APPLY'}
+ };
 };
 </script></body>
 </html>
