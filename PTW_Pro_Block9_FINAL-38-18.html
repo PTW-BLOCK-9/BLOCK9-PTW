@@ -1554,7 +1554,7 @@ function renderKMapPanel(){
       e.stopPropagation();
       const tip=document.getElementById('mapTooltipKFixed');if(!tip)return;
       let html=`<div style="font-size:12px;font-weight:700;color:#00cc88;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:6px">📍 Area ${area.name}</div>`;
-      types.forEach(t=>{const col=MAP_COLORS[t.type]||'#888';html+=`<div style="margin-bottom:6px"><div style="display:flex;align-items:center;gap:5px;margin-bottom:3px"><span style="width:10px;height:10px;border-radius:50%;background:${col};display:inline-block"></span><b style="color:#fff;font-size:10px">${t.type} (${t.count})</b></div>`;t.permits.forEach(p=>{const xm=lookupExcel(p.location,p.num,p.type);const co=(xm&&xm.company)||p.paCompany||'—';const desc=(xm&&xm.desc)||p.desc||'';html+=`<div style="margin:2px 0 2px 12px;padding:5px 8px;background:rgba(255,255,255,.07);border-left:2px solid ${col}"><div style="color:#fff;font-size:11px;font-weight:700;font-family:'Cairo',sans-serif">${p.num}</div><div style="color:rgba(255,255,255,.6);font-size:9px">🏢 ${co}</div>${desc?`<div style="color:rgba(255,255,255,.5);font-size:9px">${desc.substring(0,60)}${desc.length>60?'...':''}</div>`:''}</div>`;});html+='</div>';});
+      types.forEach(t=>{const col=MAP_COLORS[t.type]||'#888';html+=`<div style="margin-bottom:6px"><div style="display:flex;align-items:center;gap:5px;margin-bottom:3px"><span style="width:10px;height:10px;border-radius:50%;background:${col};display:inline-block"></span><b style="color:#fff;font-size:10px">${t.type} (${t.count})</b></div>`;t.permits.forEach(p=>{const xm=lookupExcel(p.location,p.num,p.type);const co=coNorm((xm&&xm.company)||p.paCompany||'—');const desc=(xm&&xm.desc)||p.desc||'';html+=`<div style="margin:2px 0 2px 12px;padding:5px 8px;background:rgba(255,255,255,.07);border-left:2px solid ${col}"><div style="color:#fff;font-size:11px;font-weight:700;font-family:'Cairo',sans-serif">${p.num}</div><div style="color:rgba(255,255,255,.6);font-size:9px">🏢 ${co}</div>${desc?`<div style="color:rgba(255,255,255,.5);font-size:9px">${desc.substring(0,60)}${desc.length>60?'...':''}</div>`:''}</div>`;});html+='</div>';});
       tip.innerHTML=html;tip.style.display='block';
       tip.style.left=Math.min(e.clientX+14,window.innerWidth-310)+'px';
       tip.style.top=Math.min(e.clientY-10,window.innerHeight-360)+'px';
@@ -1795,7 +1795,7 @@ async function renderKMapInline(){
         html+=`<div style="margin-bottom:5px"><div style="display:flex;align-items:center;gap:5px;margin-bottom:3px"><span style="width:10px;height:10px;border-radius:50%;background:${col};display:inline-block"></span><b style="color:#fff;font-size:10px">${t.type} (${t.count})</b></div>`;
         t.permits.forEach(p=>{
           const xm=lookupExcel(p.location,p.num,p.type);
-          const co=(xm&&xm.company)||p.paCompany||'—';
+          const co=coNorm((xm&&xm.company)||p.paCompany||'—');
           const desc=(xm&&xm.desc)||p.desc||'';
           html+=`<div style="margin:2px 0 2px 12px;padding:4px 8px;background:rgba(255,255,255,.07);border-left:2px solid ${col}">
             <div style="color:#fff;font-size:11px;font-weight:700">${p.num}</div>
@@ -1925,7 +1925,7 @@ function renderMapK(){
           html+=`<div style="margin-bottom:6px"><div style="display:flex;align-items:center;gap:5px;margin-bottom:3px"><span style="width:10px;height:10px;border-radius:50%;background:${col};display:inline-block"></span><b style="color:#fff;font-size:10px">${t.type} (${t.count})</b></div>`;
           t.permits.forEach(p=>{
             const xm=lookupExcel(p.location,p.num,p.type);
-            const co=(xm&&xm.company)||p.paCompany||'—';
+            const co=coNorm((xm&&xm.company)||p.paCompany||'—');
             const desc=(xm&&xm.desc)||p.desc||'';
             html+=`<div style="margin:2px 0 2px 12px;padding:5px 8px;background:rgba(255,255,255,.07);border-left:2px solid ${col}">
               <div style="color:#fff;font-size:11px;font-weight:700;font-family:'Cairo',sans-serif">${p.num}</div>
@@ -2008,7 +2008,7 @@ function renderKMapSidePanel(){
   let html='';
   active.forEach(p=>{
     const xm=lookupExcel(kMapCurrentLoc,p.num,p.type);
-    const co=(xm&&xm.company)||p.paCompany||'—';
+    const co=coNorm((xm&&xm.company)||p.paCompany||'—');
     const area=(xm&&xm.area)||p.zone||'—';
     const desc=(xm&&xm.desc)||p.desc||'';
     const tc=MAP_TC[p.type]||'#888';
@@ -2707,7 +2707,7 @@ function showMapTip(e,areaName,types){
     t.permits.forEach(p=>{
       const xm=lookupExcel(p.location,p.num,p.type);
       const desc=(xm&&xm.desc)||p.desc||'';
-      const co=(xm&&xm.company)||p.paCompany||'—';
+      const co=coNorm((xm&&xm.company)||p.paCompany||'—');
       html+=`<div onclick="showPermitDetail('${p._k}')" style="cursor:pointer;margin:2px 0 2px 14px;padding:5px 8px;background:rgba(255,255,255,.07);border-left:2px solid ${col};transition:background .15s" onmouseover="this.style.background='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.07)'">
         <div style="color:#fff;font-size:11px;font-weight:700;font-family:'Cairo',sans-serif">${p.num}</div>
         <div style="color:rgba(255,255,255,.6);font-size:9px;margin-top:1px">🏢 ${co}</div>
@@ -2743,7 +2743,7 @@ function showPermitDetail(k){
   const p=permits[k];if(!p)return;
   const xm=lookupExcel(p.location,p.num,p.type);
   const desc=(xm&&xm.desc)||p.desc||'Job description will be uploaded soon';
-  const co=(xm&&xm.company)||p.paCompany||'—';
+  const co=coNorm((xm&&xm.company)||p.paCompany||'—');
   const area=(xm&&xm.area)||p.zone||'—';
   const ts=new Date(p.issuedAt).toLocaleString('en-GB');
   document.getElementById('mapTooltip').style.display='none';
@@ -3237,7 +3237,7 @@ function exportMap4K(){
     const mz=p.zone&&p.zone!=='—'?p.zone:'';
     return{...p,
       _area:mz||(xm&&xm.area)||'—',
-      _co:(xm&&xm.company)||p.paCompany||'—',
+      _co:coNorm((xm&&xm.company)||p.paCompany||'—'),
       _desc:(xm&&xm.desc)||p.desc||''
     };
   });
@@ -3953,7 +3953,7 @@ function exportMapPhoto(){
   const enriched=active.map(p=>{
     const xm=lookupExcel('CPF',p.num,p.type);
     const mz=p.zone&&p.zone!=='—'?p.zone:'';
-    return{...p,_area:mz||(xm&&xm.area)||'—',_co:(xm&&xm.company)||p.paCompany||'—'};
+    return{...p,_area:mz||(xm&&xm.area)||'—',_co:coNorm((xm&&xm.company)||p.paCompany||'—')};
   });
 
   // Same ZONE_LIST and counting logic
@@ -4196,7 +4196,7 @@ async function exportPermitsPDF(){
     const xm=lookupExcel('CPF',p.num,p.type);
     const mz=p.zone&&p.zone!=='—'?p.zone:'';
     const area=mz||(xm&&xm.area)||'—';
-    const co=(xm&&xm.company)||p.paCompany||'—';
+    const co=coNorm((xm&&xm.company)||p.paCompany||'—');
     const desc=(xm&&xm.desc)||p.desc||'—';
     if(!groups[area])groups[area]=[];
     groups[area].push({num:p.num,type:p.type,area,co,desc});
@@ -4761,7 +4761,7 @@ function renderC(){
     const xm=lookupExcel(cTab,p.num,p.type);
     const hasExcel=!!(xm&&(xm.desc||xm.company||xm.area));
     return {...p,
-      _co:(xm&&xm.company)||p.paCompany||'—',
+      _co:coNorm((xm&&xm.company)||p.paCompany||'—'),
       _area:(xm&&xm.area)||p.zone||'—',
       _desc:(xm&&xm.desc)||p.desc||'',
       _hasExcel:hasExcel
@@ -5217,7 +5217,7 @@ function renderK(){
   const enriched=base.map(p=>{
     const xm=lookupExcel(kTab,p.num,p.type);
     const hasExcel=!!(xm&&(xm.desc||xm.company||xm.area));
-    return {...p,_co:(xm&&xm.company)||p.paCompany||'—',_area:(xm&&xm.area)||p.zone||'—',_desc:(xm&&xm.desc)||p.desc||'',_hasExcel:hasExcel};
+    return {...p,_co:coNorm((xm&&xm.company)||p.paCompany||'—'),_area:(xm&&xm.area)||p.zone||'—',_desc:(xm&&xm.desc)||p.desc||'',_hasExcel:hasExcel};
   });
   document.getElementById('ks-sp').textContent=enriched.filter(p=>p.type==='SPARK').length;
   document.getElementById('ks-ho').textContent=enriched.filter(p=>p.type==='HOT').length;
@@ -5310,7 +5310,7 @@ function exportXLS(loc){
     return {
       'Permit No':p.num,'Type':p.type,'Location':loc,
       'Area':(xm&&xm.area)||p.zone||'—',
-      'Company':(xm&&xm.company)||p.paCompany||'—',
+      'Company':coNorm((xm&&xm.company)||p.paCompany||'—'),
       'Description':(xm&&xm.desc)||p.desc||'—',
       'PA Name':p.paName||'—','PA Badge':p.paBadge||'—','PA Phone':p.paPhone||'—',
       'Issued At':new Date(p.issuedAt).toLocaleString('en-GB')
@@ -5774,6 +5774,10 @@ function esc2(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'
 window.coOfficial=function(n){var k=String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!k)return null;
  var f=COS.filter(function(c){return c.toLowerCase().replace(/[^a-z0-9]/g,'')===k})[0];if(f)return f;
  var AL={'tloil':'TL','tloiltic':'TL'};var a=AL[k];return a&&COS.indexOf(a)>=0?a:null};
+var CONM={};
+window.coNorm=function(n){if(!n||n==='—')return n;var k=String(n).toLowerCase().replace(/[^a-z0-9]/g,'');if(!k)return n;
+ var o=window.coOfficial?coOfficial(n):null;if(o)return o;
+ if(!CONM[k])CONM[k]=String(n).trim();return CONM[k]};
 window.fillCoSel=function(sel,cur,noCur){
  if(!sel)return;var h='<option value="">— Select company —</option>',found=false;
  COS.forEach(function(c){var m=cur&&c.toLowerCase()===String(cur).trim().toLowerCase();if(m)found=true;h+='<option value="'+esc2(c)+'"'+(m?' selected':'')+'>'+esc2(c)+'</option>'});
