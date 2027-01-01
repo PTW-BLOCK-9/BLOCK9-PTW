@@ -4629,9 +4629,12 @@ function setCF(type,val,el){
   }
   el.classList.add('on');lastHash='';renderC();
 }
+function cpToday(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function cpDone(num){try{const m=JSON.parse(localStorage.getItem('cpd')||'{}');return m[num]===cpToday();}catch(e){return false;}}
+function cpMark(num){try{const t=cpToday();let m=JSON.parse(localStorage.getItem('cpd')||'{}');for(const k in m){if(m[k]!==t)delete m[k];}m[num]=t;localStorage.setItem('cpd',JSON.stringify(m));}catch(e){}}
 function copyNum(num,btn){
   const done=()=>{
-    window._cpd=window._cpd||{};window._cpd[num]=1;
+    cpMark(num);
     if(btn){btn.classList.add('pcopy-done');btn.textContent='✓';}
     toast('✅ Copied: '+num);
   };
@@ -4839,7 +4842,7 @@ function renderC(){
             <div class="pr-right-info">
               <div style="display:flex;align-items:center;gap:4px;flex-wrap:nowrap">
                 <div class="pnum ${p.type}" style="white-space:nowrap">${p.num}</div>
-                <button class="pcopy-btn${window._cpd&&window._cpd[p.num]?' pcopy-done':''}" onclick="copyNum('${p.num}',this)" title="Copy">${window._cpd&&window._cpd[p.num]?'✓':'⎘'}</button>
+                <button class="pcopy-btn${cpDone(p.num)?' pcopy-done':''}" onclick="copyNum('${p.num}',this)" title="Copy">${cpDone(p.num)?'✓':'⎘'}</button>
               </div>
               <div style="display:flex;align-items:center;gap:4px;margin-top:3px">
                 <div class="pbadge ${p.type}">${p.type}</div>
